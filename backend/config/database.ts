@@ -16,7 +16,7 @@ const config = ({
         ssl: env.bool('DATABASE_SSL', true) && {
           rejectUnauthorized: env.bool(
             'DATABASE_SSL_REJECT_UNAUTHORIZED',
-            false
+            true
           ),
         },
         keepAlive: true,
@@ -31,7 +31,7 @@ const config = ({
         ssl: env.bool('DATABASE_SSL', false) && {
           rejectUnauthorized: env.bool(
             'DATABASE_SSL_REJECT_UNAUTHORIZED',
-            false
+            true
           ),
         },
         schema: env('DATABASE_SCHEMA', 'public'),

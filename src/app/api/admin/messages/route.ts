@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdminRequest, unauthorizedAdminResponse } from '@/lib/admin-auth';
 import {
   getInboxMessages,
   addInboxMessage,
@@ -10,6 +11,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
     const { searchParams } = new URL(request.url);
     const filterStatus = searchParams.get('status');
@@ -50,6 +52,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
     const body = await request.json();
     const { id, status } = body;
@@ -77,6 +80,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
@@ -104,6 +108,7 @@ export async function DELETE(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
     const body = await request.json();
     const { name, email, message, subject, type = 'contact', meta } = body;

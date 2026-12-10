@@ -26,8 +26,6 @@ const AdminAuthContext = createContext<AdminAuthContextType>({
 
 export const useAdminAuth = () => useContext(AdminAuthContext);
 
-const AUTH_STORAGE_KEY = 'portfolio_admin_authenticated';
-
 export default function AdminAuthGuard({
   children,
 }: {
@@ -44,19 +42,29 @@ export default function AdminAuthGuard({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (stored === 'true') {
-        setIsAuthenticated(true);
-      }
-    } catch {
-      // Ignore localStorage errors
-    } finally {
-      setIsLoading(false);
-    }
+    let active = true;
+    fetch('/api/admin/auth', { cache: 'no-store' })
+      .then(async (response) => {
+        const result = await response.json();
+        if (active) {
+          setIsAuthenticated(response.ok && result.authenticated === true);
+          if (result.configured === false) {
+            setError('Admin sign-in is unavailable until server credentials are configured.');
+          }
+        }
+      })
+      .catch(() => {
+        if (active) setError('Unable to verify the admin session. Please try again.');
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -70,25 +78,28 @@ export default function AdminAuthGuard({
     }
 
     setIsSubmitting(true);
-
-    setTimeout(() => {
-      if (username.trim() === 'admin' && password === '123') {
-        try {
-          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
-        } catch {}
+    try {
+      const response = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      const result = await response.json();
+      if (response.ok && result.authenticated === true) {
         setIsAuthenticated(true);
         setError('');
       } else {
-        setError('Invalid username or password. Please try again.');
+        setError(result.error || 'Invalid username or password. Please try again.');
       }
+    } catch {
+      setError('Unable to sign in. Please try again.');
+    } finally {
       setIsSubmitting(false);
-    }, 450);
+    }
   };
 
-  const handleLogout = () => {
-    try {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {}
+  const handleLogout = async () => {
+    await fetch('/api/admin/auth', { method: 'DELETE' }).catch(() => undefined);
     setIsAuthenticated(false);
     setUsername('');
     setPassword('');

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isAdminRequest, unauthorizedAdminResponse } from '@/lib/admin-auth';
 import fs from 'fs';
 import path from 'path';
 
@@ -6,16 +7,8 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.startsWith('Bearer ')
-      ? authHeader.split(' ')[1]
-      : null;
-
-    if (process.env.ADMIN_API_KEY && token !== process.env.ADMIN_API_KEY) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
     const { topic, category } = await request.json();
 
     if (!topic || !category) {
@@ -202,6 +195,7 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
     const { searchParams } = new URL(request.url);
     const slug = searchParams.get('slug');

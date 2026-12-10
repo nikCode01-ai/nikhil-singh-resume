@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isAdminRequest, unauthorizedAdminResponse } from '@/lib/admin-auth';
 import { getInboxMessages } from '@/lib/inbox-store';
 import { getVisitorEvents, getActiveSessions } from '@/lib/visitor-store';
 
@@ -29,6 +30,7 @@ async function checkServiceHealth(
 }
 
 export async function GET(request: Request) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   const startTime = Date.now();
   try {
     const { searchParams } = new URL(request.url);

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAdminRequest, unauthorizedAdminResponse } from '@/lib/admin-auth';
 import { person } from '@/lib/resume-data';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
     const body = await request.json();
     const { promptType, content, tone = 'impactful' } = body;

@@ -1,7 +1,5 @@
 import type { Core } from "@strapi/strapi";
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-
 const config = ({
   env,
 }: Core.Config.Shared.ConfigParams): Core.Config.Database => {
@@ -16,24 +14,13 @@ const config = ({
     acquireConnectionTimeout: env.int("DATABASE_CONNECTION_TIMEOUT", 60000),
   };
 
-  let databaseUrl = env("DATABASE_URL", "");
+  const databaseUrl = env("DATABASE_URL", "");
 
   if (databaseUrl) {
-    databaseUrl = databaseUrl
-      .replace("sslmode=require", "sslmode=no-verify")
-      .replace("sslmode=prefer", "sslmode=no-verify")
-      .replace("sslmode=allow", "sslmode=no-verify");
-
-    if (!databaseUrl.includes("sslmode=")) {
-      databaseUrl += databaseUrl.includes("?")
-        ? "&sslmode=no-verify"
-        : "?sslmode=no-verify";
-    }
-
     connectionConfig.connection = {
       connectionString: databaseUrl,
-      ssl: {
-        rejectUnauthorized: false,
+      ssl: env.bool("DATABASE_SSL", true) && {
+        rejectUnauthorized: env.bool("DATABASE_SSL_REJECT_UNAUTHORIZED", true),
       },
     };
   } else {
@@ -43,7 +30,9 @@ const config = ({
       database: env("DATABASE_NAME", "strapi"),
       user: env("DATABASE_USERNAME", "strapi"),
       password: env("DATABASE_PASSWORD", "strapi"),
-      ssl: env.bool("DATABASE_SSL", false),
+      ssl: env.bool("DATABASE_SSL", false) && {
+        rejectUnauthorized: env.bool("DATABASE_SSL_REJECT_UNAUTHORIZED", true),
+      },
       schema: env("DATABASE_SCHEMA", "public"),
     };
   }

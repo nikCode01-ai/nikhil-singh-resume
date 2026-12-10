@@ -1,11 +1,13 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { isAdminRequest, unauthorizedAdminResponse } from '@/lib/admin-auth';
 import { getInboxMessages } from '@/lib/inbox-store';
 import { getVisitorEvents, getActiveSessions } from '@/lib/visitor-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!isAdminRequest(request)) return unauthorizedAdminResponse();
   try {
     const messages = getInboxMessages();
     const events = getVisitorEvents();

@@ -7,12 +7,17 @@
     "dev:frontend": "next dev",
     "dev:backend": "cd backend && npm run dev",
     "build": "next build",
+    "build:cloudflare": "opennextjs-cloudflare build",
     "build:all": "npm run build:frontend && npm run build:backend",
     "build:frontend": "next build",
     "build:backend": "cd backend && npm run build",
     "start": "next start",
     "start:backend": "cd backend && npm run start",
     "start:frontend": "next start",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint",
     "format": "prettier --write .",
     "prepare": "husky"
@@ -31,13 +36,14 @@
     "docx": "^9.5.1",
     "framer-motion": "^12.30.0",
     "lucide-react": "^0.563.0",
-    "next": "15.5.12",
+    "next": "^15.5.29",
     "pdfkit": "^0.17.2",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.3",
+    "@opennextjs/cloudflare": "^1.20.20",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -46,11 +52,12 @@
     "@types/react-dom": "^19",
     "concurrently": "^10.0.3",
     "eslint": "^9",
-    "eslint-config-next": "15.5.12",
+    "eslint-config-next": "^15.5.29",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "prettier": "^3.8.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.171.1"
   }
 }
