@@ -6,7 +6,7 @@
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
     "dev:frontend": "next dev",
     "dev:backend": "cd backend && npm run dev",
-    "build": "next build",
+    "build": "opennextjs-cloudflare build",
     "build:cloudflare": "opennextjs-cloudflare build",
     "build:all": "npm run build:frontend && npm run build:backend",
     "build:frontend": "next build",
