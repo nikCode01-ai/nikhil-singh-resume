@@ -1,0 +1,8 @@
+.next/cache/
+.next/trace
+.open-next/
+node_modules/
+.git/
+test-results/
+playwright-report/
+docs/*.json
